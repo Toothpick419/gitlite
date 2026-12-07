@@ -4,6 +4,10 @@
 #include <ctime>
 #include <cstdio>
 #include <filesystem>
+#include <algorithm>
+#include <queue>
+#include <unordered_set>
+#include <vector>
 
 std::string Repository::formatTimestamp(std::time_t timestamp) {
     static const char* weekdays[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
@@ -58,14 +62,53 @@ void Repository::log() {
 }
 
 void Repository::globalLog() {
-    std::string commitsDir = Utils::join(getGitliteDir(), "objects", "commits");
+    std::unordered_set<std::string> visited;
+    std::queue<std::string> q;
 
-    for (const auto& entry : std::filesystem::directory_iterator(commitsDir)) { //创建一个“文件夹扫描器”，指向 commitsDir（也就是 .gitlite/objects/commits）
-        if (!entry.is_regular_file()) {
-            continue;
+    auto enqueueStart = [&](const std::string& id) {
+        if (!id.empty() && visited.insert(id).second) {
+            q.push(id);
         }
-        std::string commitId = entry.path().filename().string();
-        Commit commit = Commit::load(commitId);
-        printCommit(commit);
+    };
+
+    // 1. 收集所有本地分支与远程跟踪分支指向的提交
+    for (const auto& b : getAllBranches()) {
+        enqueueStart(getBranchHeadId(b));
+    }
+
+    // 2. 收集所有标签指向的提交
+    std::string tagsDir = getTagsDir();
+    if (std::filesystem::exists(tagsDir)) {
+        for (const auto& entry : std::filesystem::directory_iterator(tagsDir)) {
+            if (entry.is_regular_file()) {
+                enqueueStart(stripNewline(Utils::readContentsAsString(entry.path().string())));
+            }
+        }
+    }
+
+    // 3. 沿全部父引用 BFS 遍历所有可达提交
+    std::vector<Commit> commits;
+    while (!q.empty()) {
+        std::string cur = q.front();
+        q.pop();
+        Commit c = Commit::load(cur);
+        commits.push_back(c);
+        for (const auto& parentId : c.getParents()) {
+            if (visited.insert(parentId).second) {
+                q.push(parentId);
+            }
+        }
+    }
+
+    // 4. 按时间戳从新到旧排序；时间戳相同时按完整 Commit ID 字典序从小到大排序
+    std::sort(commits.begin(), commits.end(), [](const Commit& a, const Commit& b) {
+        if (a.getTimestamp() != b.getTimestamp()) {
+            return a.getTimestamp() > b.getTimestamp();
+        }
+        return a.getId() < b.getId();
+    });
+
+    for (const auto& c : commits) {
+        printCommit(c);
     }
 }
