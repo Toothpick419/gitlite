@@ -297,7 +297,7 @@ void Utils::exitWithMessage(const std::string& msg) {
 /** Returns true if PATH exists as a file or directory. */
 bool Utils::exists(const std::string& path) {
     struct stat buffer;
-    return (stat(path.c_str(), &buffer) == 0);
+    return (stat(path.c_str(), &buffer) == 0); //查到了返回 0，查不到返回 -1
 }
 
 /** Returns true if PATH exists and is a regular file. */

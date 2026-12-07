@@ -1,105 +1,158 @@
 #include "../include/SomeObj.h"
-
+#include "../include/Repository.h"
+#include "../include/Utils.h"
+#include <iostream>
 SomeObj::SomeObj() {}
 
 // ---------------- Subtask 1：init / add / commit / rm ----------------
 
 void SomeObj::init() {
-    // TODO: 创建 .gitlite 目录、initial commit 与 master 分支
+    Repository::init();// TODO: 创建 .gitlite 目录、initial commit 与 master 分支
 }
 
-void SomeObj::add(const std::string&) {
-    // TODO: 将文件的当前内容加入暂存区
+void SomeObj::add(const std::string& f) {
+    Repository::add(f);
 }
 
-void SomeObj::commit(const std::string&) {
-    // TODO: 将暂存区保存为新提交，并推进当前分支
+void SomeObj::commit(const std::string& m) {
+    Repository::commit(m);
 }
 
-void SomeObj::rm(const std::string&) {
-    // TODO: 将文件取消暂存，或标记为待删除
+void SomeObj::rm(const std::string& f) {
+    Repository::rm(f);
 }
 
 // ---------------- Subtask 2：log / global-log / tag ----------------
-
 void SomeObj::log() {
-    // TODO: 从当前提交沿第一个父提交打印日志
+    Repository::log();
 }
 
 void SomeObj::globalLog() {
-    // TODO: 从所有本地分支、远程跟踪分支和标签出发，输出全部可达提交并按规范排序
+    Repository::globalLog();
 }
 
 void SomeObj::listTags() {
-    // TODO: 按字典序打印所有标签及其目标提交 id
+    Repository::listTags();
 }
 
-void SomeObj::tag(const std::string&) {
-    // TODO: 为当前提交创建轻量标签
+void SomeObj::tag(const std::string& n) {
+    Repository::tag(n);
 }
 
-void SomeObj::tag(const std::string&, const std::string&) {
-    // TODO: 为指定提交或标签所指提交创建轻量标签
+void SomeObj::tag(const std::string& n, const std::string& rev) {
+    Repository::tag(n, rev);
 }
 
 // ---------------- Subtask 3：status / branch / rm-branch ----------------
 
 void SomeObj::status() {
-    // TODO: 显示分支、暂存区、未暂存修改与未跟踪文件
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::status();
 }
 
-void SomeObj::branch(const std::string&) {
-    // TODO: 新建指向当前提交的分支，不切换
+void SomeObj::branch(const std::string& branchName) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::branch(branchName);
 }
 
-void SomeObj::rmBranch(const std::string&) {
-    // TODO: 删除分支指针，不删除其提交
+void SomeObj::rmBranch(const std::string& branchName) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::rmBranch(branchName);
 }
 
 // ---------------- Subtask 4：checkout / reset ----------------
 
-void SomeObj::checkoutBranch(const std::string&) {
-    // TODO: 切换到指定分支
+void SomeObj::checkoutBranch(const std::string& branchName) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::checkoutBranch(branchName);
 }
 
-void SomeObj::checkoutFile(const std::string&) {
-    // TODO: 用当前提交中的版本覆盖工作目录中的文件
+void SomeObj::checkoutFile(const std::string& filename) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::checkoutFile(filename);
 }
 
-void SomeObj::checkoutFileInCommit(const std::string&, const std::string&) {
-    // TODO: 用指定 revision 的版本覆盖工作文件，支持标签与 id 缩写
+void SomeObj::checkoutFileInCommit(const std::string& rev, const std::string& filename) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::checkoutFileInCommit(rev, filename);
 }
 
-void SomeObj::reset(const std::string&) {
-    // TODO: 解析 revision，检出指定提交并移动当前分支头
+void SomeObj::reset(const std::string& rev) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::reset(rev);
 }
 
 // ---------------- Subtask 5：merge ----------------
 
-void SomeObj::merge(const std::string&) {
-    // TODO: 将指定分支合并到当前分支
+void SomeObj::merge(const std::string& branchName) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::merge(branchName);
 }
 
 // ---------------- Bonus-1：add-remote / rm-remote / push / fetch / pull ----------------
 
-void SomeObj::addRemote(const std::string&, const std::string&) {
-    // TODO: 保存远程仓库地址
+void SomeObj::addRemote(const std::string& remoteName, const std::string& remotePath) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::addRemote(remoteName, remotePath);
 }
 
-void SomeObj::rmRemote(const std::string&) {
-    // TODO: 删除远程仓库信息
+void SomeObj::rmRemote(const std::string& remoteName) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::rmRemote(remoteName);
 }
 
-void SomeObj::push(const std::string&, const std::string&) {
-    // TODO: 将当前分支的提交推送到远程分支
+void SomeObj::push(const std::string& remoteName, const std::string& remoteBranch) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::push(remoteName, remoteBranch);
 }
 
-void SomeObj::fetch(const std::string&, const std::string&) {
-    // TODO: 将远程分支的提交与 blob 复制到本地
+void SomeObj::fetch(const std::string& remoteName, const std::string& remoteBranch) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::fetch(remoteName, remoteBranch);
 }
 
-void SomeObj::pull(const std::string&, const std::string&) {
-    // TODO: fetch 后将取回的分支合并到当前分支
+void SomeObj::pull(const std::string& remoteName, const std::string& remoteBranch) {
+    if (!Utils::exists(Repository::getGitliteDir())) {
+        std::cout << "Not in an initialized Gitlite directory." << std::endl;
+        return;
+    }
+    Repository::pull(remoteName, remoteBranch);
 }
 
 // ---------------- Bonus-2：diff / show ----------------
